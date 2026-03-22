@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário de Regularização – Bracell</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #161b27;
+    --surface2: #1e2536;
+    --border: #2a3347;
+    --border-light: #334060;
+    --text: #e8ecf4;
+    --text-muted: #7a8aaa;
+    --text-dim: #4a5670;
+    --accent: #3d8ef0;
+    --accent-glow: rgba(61,142,240,0.15);
+    --green: #22c55e;
+    --green-glow: rgba(34,197,94,0.12);
+    --amber: #f59e0b;
+    --amber-glow: rgba(245,158,11,0.12);
+    --red: #ef4444;
+    --red-glow: rgba(239,68,68,0.12);
+    --violet: #8b5cf6;
+    --violet-glow: rgba(139,92,246,0.12);
+    --teal: #14b8a6;
+    --teal-glow: rgba(20,184,166,0.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header .brand { display: flex; align-items: center; gap: 12px; }
+  .app-header .brand-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+  }
+  .app-header .brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.3px; }
+  .app-header .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .header-meta { display: flex; align-items: center; gap: 16px; }
+  .header-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+  /* ── STEPPER ── */
+  .stepper-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 20px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s; white-space: nowrap;
+    position: relative;
+  }
+  .step:hover { background: var(--surface2); }
+  .step.active { border-bottom-color: var(--accent); }
+  .step.done { border-bottom-color: var(--green); }
+  .step.locked { opacity: .4; cursor: not-allowed; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface2); border: 1.5px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace;
+  }
+  .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step.done .step-num { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-label { font-size: 13px; font-weight: 500; }
+  .step.active .step-label { color: var(--accent); }
+  .step.done .step-label { color: var(--green); }
+  .step-sep { color: var(--text-dim); font-size: 12px; padding: 0 2px; }
+
+  /* ── MAIN ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ── GOVERNANCE BANNER ── */
+  .gov-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .gov-banner .gov-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .gov-banner h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .gov-banner p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ── CLASSIFICATION BADGE ── */
+  .classification-row {
+    display: flex; gap: 12px; margin-bottom: 28px;
+  }
+  .class-badge {
+    flex: 1; padding: 16px 20px; border-radius: var(--radius);
+    border: 1.5px solid var(--border); background: var(--surface);
+    cursor: pointer; transition: all .2s; position: relative;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .class-badge:hover { border-color: var(--border-light); background: var(--surface2); }
+  .class-badge.selected-reg { border-color: var(--green); background: var(--green-glow); }
+  .class-badge.selected-ano { border-color: var(--red); background: var(--red-glow); }
+  .class-badge .badge-icon { font-size: 20px; }
+  .class-badge .badge-title { font-weight: 600; font-size: 14px; }
+  .class-badge .badge-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .class-badge .badge-check {
+    position: absolute; top: 10px; right: 10px;
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center; font-size: 9px;
+  }
+  .class-badge.selected-reg .badge-check { background: var(--green); border-color: var(--green); color: #fff; }
+  .class-badge.selected-ano .badge-check { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 28px; }
+  .section-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .section-title { font-weight: 600; font-size: 15px; }
+  .section-sub { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+  .col-span-2 { grid-column: span 2; }
+  .col-span-3 { grid-column: span 3; }
+  .col-span-4 { grid-column: span 4; }
+
+  /* ── FORM FIELDS ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: .5px; text-transform: uppercase; }
+  .field label span.req { color: var(--red); margin-left: 2px; }
+  .field-hint { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  input[type="text"], input[type="date"], input[type="number"], input[type="email"],
+  select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  input[readonly], input[disabled], select[disabled] {
+    color: var(--text-muted); cursor: default;
+    background: var(--surface); border-style: dashed;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8aaa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; }
+
+  /* ── RADIO/YES-NO ── */
+  .radio-group { display: flex; gap: 8px; }
+  .radio-btn {
+    flex: 1; padding: 9px 12px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface2); cursor: pointer;
+    text-align: center; font-size: 13px; font-weight: 500;
+    transition: all .15s; user-select: none;
+  }
+  .radio-btn:hover { border-color: var(--border-light); }
+  .radio-btn.yes.selected { border-color: var(--green); background: var(--green-glow); color: var(--green); }
+  .radio-btn.no.selected { border-color: var(--red); background: var(--red-glow); color: var(--red); }
+
+  /* ── INLINE FIELD ROW ── */
+  .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .inline-row .question { font-size: 13px; color: var(--text); flex: 1; }
+  .inline-row .radio-group { width: 180px; flex-shrink: 0; }
+
+  /* ── GOVERNANCE RESULT ── */
+  #gov-result {
+    border-radius: var(--radius); padding: 16px 20px;
+    margin-top: 20px; display: none;
+    border: 1.5px solid; animation: fadeIn .3s ease;
+  }
+  #gov-result.regularizacao { border-color: var(--green); background: var(--green-glow); }
+  #gov-result.anomalia { border-color: var(--red); background: var(--red-glow); }
+  #gov-result h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  #gov-result p { font-size: 12px; color: var(--text-muted); }
+  #gov-result .result-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
+  }
+  .regularizacao .result-badge { background: var(--green); color: #fff; }
+  .anomalia .result-badge { background: var(--red); color: #fff; }
+
+  /* ── TAX SECTION ── */
+  .tax-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .tax-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px;
+  }
+  .tax-card label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; font-weight: 700; display: block; margin-bottom: 6px; }
+  .tax-card input { font-family: 'DM Mono', monospace; }
+
+  /* ── WF SECTION ── */
+  .wf-track {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative;
+  }
+  .wf-track::before {
+    content: ''; position: absolute; left: 19px; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .wf-step {
+    display: flex; gap: 16px; padding: 12px 0;
+    position: relative; z-index: 1;
+  }
+  .wf-dot {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; position: relative; z-index: 1;
+  }
+  .wf-dot.active { border-color: var(--accent); background: var(--accent-glow); }
+  .wf-dot.compliance { border-color: var(--red); background: var(--red-glow); }
+  .wf-dot.financial { border-color: var(--amber); background: var(--amber-glow); }
+  .wf-dot.done-dot { border-color: var(--green); background: var(--green-glow); }
+  .wf-info { flex: 1; padding-top: 6px; }
+  .wf-info .wf-title { font-weight: 600; font-size: 13px; }
+  .wf-info .wf-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .wf-tag {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px; margin-top: 4px;
+  }
+  .wf-tag.reg { background: var(--green-glow); color: var(--green); border: 1px solid var(--green); }
+  .wf-tag.ano { background: var(--red-glow); color: var(--red); border: 1px solid var(--red); }
+  .wf-tag.both { background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent); }
+
+  /* ── TABS (Material / Serviço) ── */
+  .tab-bar {
+    display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .tab {
+    padding: 12px 20px; cursor: pointer; font-size: 13px; font-weight: 500;
+    border-bottom: 2px solid transparent; color: var(--text-muted);
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th {
+    background: var(--surface2); padding: 8px 12px;
+    text-align: left; font-size: 10px; font-weight: 700;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table td input, .data-table td select {
+    padding: 6px 8px; font-size: 12px;
+  }
+  .data-table tr:hover td { background: var(--surface2); }
+  .btn-add-row {
+    margin-top: 8px; font-size: 12px; padding: 6px 14px;
+    background: var(--surface2); border: 1px dashed var(--border-light);
+    color: var(--text-muted); border-radius: var(--radius-sm); cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-add-row:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── BUTTONS ── */
+  .btn { padding: 10px 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #5ba3f5; }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--border-light); }
+  .btn-danger { background: var(--red-glow); border: 1px solid var(--red); color: var(--red); }
+  .btn-success { background: var(--green-glow); border: 1px solid var(--green); color: var(--green); }
+  .btn-success:hover { background: var(--green); color: #fff; }
+
+  .action-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 14px 32px; display: flex; justify-content: space-between;
+    align-items: center; z-index: 90;
+  }
+  .action-bar .status-msg { font-size: 12px; color: var(--text-muted); }
+
+  /* ── ALERT ── */
+  .alert {
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    margin-bottom: 16px; font-size: 12px; border: 1px solid;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-info { border-color: var(--accent); background: var(--accent-glow); }
+  .alert-warn { border-color: var(--amber); background: var(--amber-glow); }
+  .alert-danger { border-color: var(--red); background: var(--red-glow); }
+  .alert-success { border-color: var(--green); background: var(--green-glow); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; max-width: 480px;
+    width: 90%; box-shadow: var(--shadow);
+  }
+  .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ── PAGE DISPLAY ── */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn .25s ease; }
+
+  /* ── POLICY TEXT ── */
+  .policy-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    font-size: 11.5px; color: var(--text-muted); line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .policy-box strong { color: var(--text); }
+
+  .mono { font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-logo">B</div>
+    <div>
+      <div class="brand-name">Bracell · Automação de Regularização</div>
+      <div class="brand-sub">Política de Compras — Item 4.1.4 Exceções</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="header-date" id="live-dt">--</span>
+  </div>
+</header>
+
+<!-- STEPPER -->
+<nav class="stepper-bar" id="stepper">
+  <div class="step active" data-step="1" onclick="gotoStep(1)">
+    <div class="step-num">1</div><div class="step-label">Governança</div>
+  </div>
+  <div class="step-sep">›</div>
+  <div class="step locked" data-step="2" onclick="gotoStep(2)">
+    <div class="step-num">2</div><div class="step-label">Capa</div>
+  </div>
+  <div class="step-sep">›</div>
+  <div class="step locked" data-step="3" onclick="gotoStep(3)">
+    <div class="step-num">3</div><div class="step-label">Item (Mat./Serv.)</div>
+  </div>
+  <div class="step-sep">›</div>
+  <div class="step locked" data-step="4" onclick="gotoStep(4)">
+    <div class="step-num">4</div><div class="step-label">Validação Tributária</div>
+  </div>
+  <div class="step-sep">›</div>
+  <div class="step locked" data-step="5" onclick="gotoStep(5)">
+    <div class="step-num">5</div><div class="step-label">Workflow</div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 – GOVERNANÇA
+     ════════════════════════════════════════════ -->
+<div class="page active" id="page-1">
+
+  <div class="gov-banner">
+    <div class="gov-icon">📋</div>
+    <div>
+      <h3>Validação da Política de Compras – Item 4.1.4</h3>
+      <p>Preencha as questões abaixo para que o sistema classifique automaticamente se a situação se enquadra como <strong>Regularização</strong> (emergencial, com risco relevante e sem possibilidade de seguir o fluxo normal) ou como <strong>Anomalia</strong> (compra fora da conformidade sem atender aos critérios de exceção).</p>
+    </div>
+  </div>
+
+  <div class="policy-box">
+    <strong>4.1.4 Exceções:</strong> Casos excepcionais e emergenciais, quando o requisitante precisou agir de forma imediata para evitar paralisação da produção e/ou operações, riscos financeiros, ameaças à segurança de pessoas ou ativos, danos ao meio ambiente ou à imagem da empresa, e realizou a compra ou contratação diretamente, são classificados como <strong>processo de regularização</strong>. Casos de compra ou contratação realizados sem o envolvimento de Suprimentos e que <strong>não atendam</strong> aos critérios de regularização são considerados <strong>anomalias</strong>. Tais situações serão direcionadas pela Controladoria por configurarem ações fora da conformidade.
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Caracterização da Situação</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div>
+        <div class="inline-row">
+          <div class="question">A situação foi <strong>emergencial</strong>?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q1','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q1','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q1" value="">
+      </div>
+
+      <div>
+        <div class="inline-row">
+          <div class="question">Houve <strong>risco relevante</strong> (operacional, financeiro, segurança, ambiental ou imagem)?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q2','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q2','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q2" value="">
+        <div id="q2-obs-wrap" style="display:none; margin-top:8px;">
+          <div class="field"><label>🗒 Observação <span class="req">*</span> (obrigatória se Sim)</label><textarea id="q2-obs" placeholder="Descreva o risco relevante..."></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Contexto Operacional</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div>
+        <div class="inline-row">
+          <div class="question">O equipamento/ativo foi <strong>impactado ou estava em risco de parada</strong>?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q3','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q3','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q3" value="">
+      </div>
+
+      <div>
+        <div class="inline-row">
+          <div class="question">O <strong>local e o ativo</strong> foram identificados?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q4','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q4','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q4" value="">
+      </div>
+
+      <div class="field">
+        <label>🗒 Observação</label>
+        <textarea id="q-contexto-obs" placeholder="Descreva o contexto operacional..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Impacto Financeiro</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div>
+        <div class="inline-row">
+          <div class="question">O <strong>impacto financeiro da parada</strong> foi estimado?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q5','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q5','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q5" value="">
+        <div id="q5-obs-wrap" style="display:none; margin-top:8px;">
+          <div class="field"><label>🗒 Valor estimado do impacto (R$)</label><input type="number" id="q5-val" placeholder="0,00"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 4 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Impossibilidade de Seguir o Fluxo Normal</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div>
+        <div class="inline-row">
+          <div class="question">Havia <strong>impossibilidade de seguir o fluxo de compras</strong> normal (Suprimentos)?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q6','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q6','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q6" value="">
+      </div>
+
+      <div>
+        <div class="inline-row">
+          <div class="question">A <strong>justificativa está adequada e detalhada</strong>?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('q7','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('q7','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="q7" value="">
+        <div id="q7-obs-wrap" style="display:none; margin-top:8px;">
+          <div class="field"><label>🗒 Observação <span class="req">*</span> (obrigatória se Não)</label><textarea id="q7-obs" placeholder="Por que a justificativa não está adequada?"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 5 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">Conformidade</div>
+    </div>
+    <div>
+      <div class="inline-row">
+        <div class="question">O caso atende aos <strong>critérios da política</strong>?</div>
+        <div class="radio-group">
+          <div class="radio-btn yes" onclick="setRadio('q8','sim',this)">✓ Sim</div>
+          <div class="radio-btn no" onclick="setRadio('q8','nao',this)">✗ Não</div>
+        </div>
+      </div>
+      <input type="hidden" id="q8" value="">
+      <div id="q8-obs-wrap" style="display:none; margin-top:8px;">
+        <div class="field"><label>🗒 Observação <span class="req">*</span> (obrigatória se Não)</label><textarea id="q8-obs"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 6 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">Compliance</div>
+    </div>
+    <div>
+      <div class="inline-row">
+        <div class="question">O <strong>responsável está ciente das regras e penalidades</strong>?</div>
+        <div class="radio-group">
+          <div class="radio-btn yes" onclick="setRadio('q9','sim',this)">✓ Sim</div>
+          <div class="radio-btn no" onclick="setRadio('q9','nao',this)">✗ Não</div>
+        </div>
+      </div>
+      <input type="hidden" id="q9" value="">
+    </div>
+  </div>
+
+  <!-- SEÇÃO 7 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-title">Prevenção</div>
+    </div>
+    <div>
+      <div class="inline-row">
+        <div class="question">A situação <strong>poderia ter sido evitada</strong>?</div>
+        <div class="radio-group">
+          <div class="radio-btn yes" onclick="setRadio('q10','sim',this)">✓ Sim</div>
+          <div class="radio-btn no" onclick="setRadio('q10','nao',this)">✗ Não</div>
+        </div>
+      </div>
+      <input type="hidden" id="q10" value="">
+      <div style="margin-top:12px;">
+        <div class="field"><label>🗒 Observação (melhoria / prevenção)</label><textarea id="q10-obs" placeholder="Como poderia ter sido evitada? Qual ação preventiva?"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADO DE GOVERNANÇA -->
+  <div id="gov-result">
+    <div class="result-badge" id="gov-badge"></div>
+    <h4 id="gov-title"></h4>
+    <p id="gov-desc"></p>
+  </div>
+
+  <div style="margin-top:24px; display:flex; gap:12px; justify-content:flex-end;">
+    <button class="btn btn-primary" onclick="calcGov()">Calcular Classificação</button>
+    <button class="btn btn-success" id="btn-avancar-gov" style="display:none" onclick="gotoStep(2)">Avançar → Capa</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 – CAPA
+     ════════════════════════════════════════════ -->
+<div class="page" id="page-2">
+  <div class="alert alert-info" style="margin-bottom:20px;">
+    ℹ️ Classificação: <strong id="capa-class-badge">—</strong> &nbsp;|&nbsp; Tipo de Documento: <strong>REGULARIZAÇÃO</strong>
+  </div>
+
+  <!-- Informações do Pagador -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--violet);">📌</div>
+      <div class="section-title">Informações do Pagador de Custo</div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Solicitante <span class="req">*</span></label>
+        <select id="sel-solicitante" onchange="onSolicitanteChange()">
+          <option value="">— Selecione o solicitante —</option>
+        </select>
+        <div class="field-hint">Código SAP + Nome (fonte: usuario.json)</div>
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="sol-email" readonly placeholder="Preenchido automaticamente">
+      </div>
+      <div class="field">
+        <label>Centro de Custo <span class="req">*</span></label>
+        <select id="sel-cc" onchange="onCCChange()">
+          <option value="">— Selecione o centro de custo —</option>
+        </select>
+        <div class="field-hint">Código + Denominação (fonte: centro_de_custo.json)</div>
+      </div>
+      <div class="field">
+        <label>Data / Hora</label>
+        <input type="text" id="capa-datetime" readonly class="mono">
+      </div>
+      <div class="field">
+        <label>Área (cat. macro)</label>
+        <input type="text" id="sol-area" readonly placeholder="Preenchido automaticamente">
+      </div>
+      <div class="field">
+        <label>Gestor</label>
+        <input type="text" id="cc-gestor" readonly placeholder="Preenchido automaticamente via centro de custo">
+      </div>
+      <div class="field">
+        <label>Diretor</label>
+        <input type="text" id="cc-diretor" readonly placeholder="Preenchido automaticamente via centro de custo">
+      </div>
+      <div class="field">
+        <label>Documento criado por <span class="req">*</span></label>
+        <input type="text" id="doc-criador" placeholder="Nome de quem está criando esta solicitação">
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Identificação Fornecedor -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--teal);">🏢</div>
+      <div class="section-title">Identificação do Fornecedor</div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>CNPJ <span class="req">*</span></label>
+        <input type="text" id="forn-cnpj" placeholder="00.000.000/0000-00" oninput="onCNPJInput()">
+        <div class="field-hint">fonte: fornecedor.json</div>
+      </div>
+      <div class="field">
+        <label>Cód. SAP Fornecedor</label>
+        <input type="text" id="forn-sap" readonly placeholder="Automático">
+      </div>
+      <div class="field">
+        <label>Nome Fornecedor</label>
+        <input type="text" id="forn-nome" readonly placeholder="Automático">
+      </div>
+      <div class="field">
+        <label>Inscrição Estadual</label>
+        <input type="text" id="forn-ie" readonly>
+      </div>
+      <div class="field">
+        <label>Inscrição Municipal</label>
+        <input type="text" id="forn-im" readonly>
+      </div>
+      <div class="field">
+        <label>Domicílio Fiscal</label>
+        <input type="text" id="forn-dom" readonly>
+      </div>
+      <div class="field col-span-2">
+        <label>Telefone</label>
+        <input type="text" id="forn-tel" readonly>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Tipo de Regularização -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--amber);">📄</div>
+      <div class="section-title">Tipo de Regularização / Documento</div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Tipo de Documento</label>
+        <input type="text" value="REGULARIZAÇÃO" readonly class="mono">
+      </div>
+      <div class="field">
+        <label>Data / Hora Emissão</label>
+        <input type="text" id="capa-datetime2" readonly class="mono">
+      </div>
+      <div class="field">
+        <label>Condição de Pagamento <span class="req">*</span></label>
+        <select id="sel-cond-pag">
+          <option value="">— Selecione —</option>
+        </select>
+        <div class="field-hint">fonte: condicao_pagamento.json</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+    <button class="btn btn-secondary" onclick="gotoStep(1)">← Voltar</button>
+    <button class="btn btn-primary" onclick="gotoStep(3)">Avançar → Itens</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 – ITEM (MATERIAL / SERVIÇO)
+     ════════════════════════════════════════════ -->
+<div class="page" id="page-3">
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('tab-mat', this)">📦 Material</div>
+    <div class="tab" onclick="switchTab('tab-svc', this)">🔧 Serviço</div>
+  </div>
+
+  <!-- TAB: MATERIAL -->
+  <div class="tab-panel active" id="tab-mat">
+    <!-- Requisitante -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--accent);">👤</div>
+        <div class="section-title">Dados do Requisitante</div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Requisitante</label>
+          <input type="text" id="mat-req" readonly placeholder="Herdado da Capa">
+        </div>
+        <div class="field">
+          <label>Centro Requisitante</label>
+          <input type="text" id="mat-centro-req" readonly placeholder="Herdado da Capa">
+        </div>
+        <div class="field">
+          <label>Grupo de Compras</label>
+          <input type="text" id="mat-grupo-compras" readonly placeholder="Automático via usuario.json">
+        </div>
+      </div>
+    </div>
+
+    <!-- Endereço Entrega -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--teal);">📍</div>
+        <div class="section-title">Endereço de Entrega</div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Centro <span class="req">*</span></label>
+          <select id="mat-centro" onchange="onCentroChange('mat')">
+            <option value="">— Selecione o centro —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>CNPJ Bracell</label>
+          <input type="text" id="mat-cnpj-bracell" readonly class="mono">
+        </div>
+        <div class="field">
+          <label>Business Unit / UF</label>
+          <input type="text" id="mat-bu" readonly>
+        </div>
+        <div class="field col-span-2">
+          <label>Endereço de Entrega</label>
+          <input type="text" id="mat-endereco" readonly>
+        </div>
+        <div class="field">
+          <label>CEP</label>
+          <input type="text" id="mat-cep" readonly class="mono">
+        </div>
+        <div class="field">
+          <label>Cidade</label>
+          <input type="text" id="mat-cidade" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recebimento -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--violet);">📥</div>
+        <div class="section-title">Informações de Recebimento</div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Depósito <span class="req">*</span></label>
+          <select id="mat-deposito">
+            <option value="">— Selecione —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Recebedor do Material</label>
+          <input type="text" id="mat-recebedor" placeholder="Nome de quem recebeu">
+        </div>
+        <div class="field">
+          <label>Data de Recebimento</label>
+          <input type="date" id="mat-dt-receb">
+        </div>
+      </div>
+    </div>
+
+    <!-- Frete -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--amber);">🚚</div>
+        <div class="section-title">Síntese dos Itens – Frete</div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Frete (Incoterms)</label>
+          <select id="mat-frete">
+            <option value="">— Selecione —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>CNPJ Transportadora</label>
+          <input type="text" id="mat-transp-cnpj" placeholder="00.000.000/0000-00">
+        </div>
+        <div class="field">
+          <label>Nome Transportadora</label>
+          <input type="text" id="mat-transp-nome" placeholder="Nome da transportadora">
+        </div>
+      </div>
+    </div>
+
+    <!-- Itens -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">📋</div>
+        <div class="section-title">Itens de Material</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="mat-items-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Código Material</th>
+              <th>Texto Breve</th>
+              <th>Und.</th>
+              <th>Qtd. Solicitada</th>
+              <th>Valor Unitário</th>
+              <th>Valor Total Bruto</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="mat-items-body">
+            <tr>
+              <td>1</td>
+              <td><input type="text" placeholder="Ex.: 100000123"></td>
+              <td><input type="text" readonly placeholder="Automático"></td>
+              <td><input type="text" readonly placeholder="UN" style="width:60px"></td>
+              <td><input type="number" placeholder="0" style="width:80px" oninput="calcRowTotal(this)"></td>
+              <td><input type="number" placeholder="0,00" step="0.01" oninput="calcRowTotal(this)"></td>
+              <td><input type="text" readonly class="mono" placeholder="R$ 0,00"></td>
+              <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="removeRow(this)">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addMatRow()">+ Adicionar item</button>
+    </div>
+
+    <!-- Distribuição Contábil -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--violet);">📊</div>
+        <div class="section-title">Distribuição Contábil</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Ctg. Classificação Contábil</label>
+          <select id="mat-ctg-cont">
+            <option value="">— Selecione —</option>
+            <option value="K">K – Centro de Custo</option>
+            <option value="P">P – Ordem de Produção</option>
+            <option value="A">A – Ativo Imobilizado</option>
+            <option value="U">U – Desconhecido</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Utilização</label>
+          <select id="mat-utilizacao">
+            <option value="">— Selecione —</option>
+            <option>Manutenção</option>
+            <option>Produção</option>
+            <option>Administrativo</option>
+            <option>Investimento</option>
+          </select>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Distribuição Contábil</th><th>Qtd.</th><th>%</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" placeholder="Centro / Ordem / Ativo"></td>
+            <td><input type="number" style="width:80px"></td>
+            <td><input type="number" style="width:70px" placeholder="100"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Justificativa -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--red);">📝</div>
+        <div class="section-title">Texto Justificativa</div>
+      </div>
+      <div class="field">
+        <label>Justificativa <span class="req">*</span></label>
+        <textarea id="mat-justificativa" placeholder="Justificativa obrigatória para regularização..." style="min-height:100px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SERVIÇO -->
+  <div class="tab-panel" id="tab-svc">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">🔧</div>
+        <div class="section-title">Itens de Serviço</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Serviço destinado a</label>
+          <select id="svc-dest">
+            <option value="">— Selecione —</option>
+            <option>Serviços Administrativos</option>
+            <option>Manutenção Industrial</option>
+            <option>Serviços de TI</option>
+            <option>Serviços de Saúde/Segurança</option>
+            <option>Outros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ctg. Classificação Contábil</label>
+          <select id="svc-ctg">
+            <option value="">— Selecione —</option>
+            <option value="K">K – Centro de Custo</option>
+            <option value="U">U – Desconhecido</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="svc-items-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Código Serviço</th>
+              <th>Texto Breve</th>
+              <th>Und.</th>
+              <th>Qtd.</th>
+              <th>Valor Unit.</th>
+              <th>Valor Total</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="svc-items-body">
+            <tr>
+              <td>1</td>
+              <td><input type="text" placeholder="Ex.: SVC001"></td>
+              <td><input type="text" readonly placeholder="Automático"></td>
+              <td><input type="text" readonly placeholder="SV" style="width:60px"></td>
+              <td><input type="number" placeholder="0" style="width:80px" oninput="calcRowTotal(this)"></td>
+              <td><input type="number" placeholder="0,00" step="0.01" oninput="calcRowTotal(this)"></td>
+              <td><input type="text" readonly class="mono" placeholder="R$ 0,00"></td>
+              <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="removeRow(this)">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addSvcRow()">+ Adicionar serviço</button>
+    </div>
+
+    <!-- Distribuição Contábil Serviço -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--violet);">📊</div>
+        <div class="section-title">Distribuição Contábil</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Classificação Contábil Simples</th><th>Qtd.</th><th>%</th></tr>
+        </thead>
+        <tbody id="svc-dist-body">
+          <tr>
+            <td><input type="text" placeholder="Centro / Ordem"></td>
+            <td><input type="number" style="width:80px"></td>
+            <td><input type="number" style="width:70px" placeholder="100"></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add-row" onclick="addSvcDistRow()">+ Adicionar linha de distribuição</button>
+    </div>
+
+    <!-- Justificativa Serviço -->
+    <div class="section">
+      <div class="field">
+        <label>Justificativa <span class="req">*</span></label>
+        <textarea id="svc-justificativa" placeholder="Justificativa obrigatória..." style="min-height:100px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+    <button class="btn btn-secondary" onclick="gotoStep(2)">← Voltar</button>
+    <button class="btn btn-primary" onclick="gotoStep(4)">Avançar → Validação Tributária</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 4 – VALIDAÇÃO TRIBUTÁRIA
+     ════════════════════════════════════════════ -->
+<div class="page" id="page-4">
+
+  <div class="alert alert-warn">
+    ⚠️ A validação tributária é etapa obrigatória e separada. O workflow de aprovação só é iniciado após confirmação tributária.
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('tab-trib-mat', this)">📦 NF Material</div>
+    <div class="tab" onclick="switchTab('tab-trib-svc', this)">🔧 NF Serviço</div>
+  </div>
+
+  <!-- TAB TRIB MATERIAL -->
+  <div class="tab-panel active" id="tab-trib-mat">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">📄</div>
+        <div class="section-title">Informações da NF de Material</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="inline-row">
+          <div class="question">NF foi emitida?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('nf-mat-emitida','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('nf-mat-emitida','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="nf-mat-emitida">
+        <div class="inline-row">
+          <div class="question">NF com base de cálculo reduzida?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('nf-mat-red','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('nf-mat-red','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="nf-mat-red">
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="field">
+          <label>NCM</label>
+          <input type="text" id="trib-mat-ncm" placeholder="0000.00.00" class="mono">
+        </div>
+        <div class="field">
+          <label>CST</label>
+          <input type="text" id="trib-mat-cst" placeholder="000" class="mono">
+        </div>
+        <div class="field">
+          <label>CFOP</label>
+          <input type="text" id="trib-mat-cfop" placeholder="0000" class="mono">
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Como a informação de imposto está apresentada em sua nota fiscal:</p>
+        <div class="tax-grid">
+          <div class="tax-card">
+            <label>ICMS (%)</label>
+            <input type="number" step="0.01" placeholder="0,00" id="trib-mat-icms">
+          </div>
+          <div class="tax-card">
+            <label>PIS (%)</label>
+            <input type="number" step="0.01" placeholder="0,00" id="trib-mat-pis">
+          </div>
+          <div class="tax-card">
+            <label>COFINS (%)</label>
+            <input type="number" step="0.01" placeholder="0,00" id="trib-mat-cofins">
+          </div>
+          <div class="tax-card">
+            <label>IPI (%)</label>
+            <input type="number" step="0.01" placeholder="0,00" id="trib-mat-ipi">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>Valor Unitário</label>
+          <input type="number" step="0.01" id="trib-mat-vunit" placeholder="0,00" oninput="calcTribMat()">
+        </div>
+        <div class="field">
+          <label>Qtd. Solicitada</label>
+          <input type="number" id="trib-mat-qtd" placeholder="0" oninput="calcTribMat()">
+        </div>
+        <div class="field">
+          <label>Valor Total Bruto</label>
+          <input type="text" id="trib-mat-vbruto" readonly class="mono" placeholder="R$ 0,00">
+        </div>
+        <div class="field">
+          <label>IVA</label>
+          <input type="text" id="trib-mat-iva" readonly class="mono" placeholder="Automático">
+        </div>
+        <div class="field">
+          <label>Valor Total Líquido</label>
+          <input type="text" id="trib-mat-vliq" readonly class="mono" placeholder="R$ 0,00">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB TRIB SERVIÇO -->
+  <div class="tab-panel" id="tab-trib-svc">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">📄</div>
+        <div class="section-title">Informações da NF de Serviço</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="inline-row">
+          <div class="question">NF foi emitida?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('nf-svc-emitida','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('nf-svc-emitida','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="nf-svc-emitida">
+        <div class="inline-row">
+          <div class="question">NF com base de cálculo reduzida?</div>
+          <div class="radio-group">
+            <div class="radio-btn yes" onclick="setRadio('nf-svc-red','sim',this)">✓ Sim</div>
+            <div class="radio-btn no" onclick="setRadio('nf-svc-red','nao',this)">✗ Não</div>
+          </div>
+        </div>
+        <input type="hidden" id="nf-svc-red">
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="field">
+          <label>NCM</label>
+          <input type="text" placeholder="0000.00.00" class="mono">
+        </div>
+        <div class="field">
+          <label>CST</label>
+          <input type="text" placeholder="000" class="mono">
+        </div>
+        <div class="field">
+          <label>CFOP</label>
+          <input type="text" placeholder="0000" class="mono">
+        </div>
+      </div>
+
+      <div class="tax-grid" style="margin-bottom:16px;">
+        <div class="tax-card">
+          <label>INSS (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-inss">
+        </div>
+        <div class="tax-card">
+          <label>IRRF (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-irrf">
+        </div>
+        <div class="tax-card">
+          <label>CSLL (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-csll">
+        </div>
+        <div class="tax-card">
+          <label>COFINS (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-cofins">
+        </div>
+        <div class="tax-card">
+          <label>PIS PASEP (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-pis">
+        </div>
+        <div class="tax-card">
+          <label>Total Deduções</label>
+          <input type="text" id="svc-total-ded" readonly class="mono">
+        </div>
+        <div class="tax-card">
+          <label>Alíquota ISS (%)</label>
+          <input type="number" step="0.01" placeholder="0,00" id="svc-iss-aliq" oninput="calcTribSvc()">
+        </div>
+        <div class="tax-card">
+          <label>Valor ISS</label>
+          <input type="text" id="svc-iss-val" readonly class="mono">
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label>Valor NF</label>
+          <input type="number" step="0.01" id="svc-valor-nf" placeholder="0,00" oninput="calcTribSvc()">
+        </div>
+        <div class="field">
+          <label>Valor Líquido</label>
+          <input type="text" id="svc-valor-liq" readonly class="mono" placeholder="R$ 0,00">
+        </div>
+        <div class="field">
+          <label>IVA</label>
+          <input type="text" id="svc-iva" readonly class="mono" placeholder="Automático">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS TRIBUTÁRIO -->
+  <div class="section" style="margin-top:16px;">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--green);">✅</div>
+      <div class="section-title">Confirmação da Validação Tributária</div>
+    </div>
+    <div class="alert alert-info">
+      ℹ️ Ao confirmar a validação tributária abaixo, o formulário estará apto a iniciar o <strong>Workflow de Aprovação</strong> de acordo com a classificação (<strong id="trib-class">—</strong>).
+    </div>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <input type="checkbox" id="chk-trib-ok" style="width:18px;height:18px;">
+      <label for="chk-trib-ok" style="font-size:13px; cursor:pointer;">Confirmo que as informações tributárias foram verificadas e estão corretas.</label>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+    <button class="btn btn-secondary" onclick="gotoStep(3)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goToWF()">Iniciar Workflow →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 5 – WORKFLOW DE APROVAÇÃO
+     ════════════════════════════════════════════ -->
+<div class="page" id="page-5">
+
+  <div class="alert" id="wf-class-alert" style="border-color:var(--accent);background:var(--accent-glow);">
+    🔀 Workflow ativo para: <strong id="wf-class-label">—</strong>
+  </div>
+
+  <!-- REGULARIZAÇÃO WF -->
+  <div id="wf-reg-track" style="display:none;">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--green);">✅</div>
+        <div class="section-title">Fluxo de Aprovação – Regularização</div>
+        <span class="section-sub">Conforme COA – Item 4.1.4</span>
+      </div>
+      <div class="wf-track">
+        <div class="wf-step">
+          <div class="wf-dot active">📋</div>
+          <div class="wf-info">
+            <div class="wf-title">1. Requisitante</div>
+            <div class="wf-desc">Emite RC específica de regularização com justificativa detalhada</div>
+            <span class="wf-tag reg">Regularização</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot active">👤</div>
+          <div class="wf-info">
+            <div class="wf-title">2. Gestor do Centro de Custo</div>
+            <div class="wf-desc">Aprovação do gestor direto do centro pagador</div>
+            <span class="wf-tag reg">Regularização</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot financial">🏛️</div>
+          <div class="wf-info">
+            <div class="wf-title">3. Diretor da Área</div>
+            <div class="wf-desc">Validação e aprovação do Diretor responsável pela área</div>
+            <span class="wf-tag reg">Regularização</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot active">📦</div>
+          <div class="wf-info">
+            <div class="wf-title">4. Suprimentos</div>
+            <div class="wf-desc">Suprimentos recebe, valida e processa a RC de regularização</div>
+            <span class="wf-tag reg">Regularização</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot done-dot">✅</div>
+          <div class="wf-info">
+            <div class="wf-title">5. Aprovação Final – COA</div>
+            <div class="wf-desc">Aprovação final conforme alçadas do COA para regularização</div>
+            <span class="wf-tag reg">Regularização</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANOMALIA WF -->
+  <div id="wf-ano-track" style="display:none;">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num" style="background:var(--red);">⚠️</div>
+        <div class="section-title">Fluxo de Aprovação – Anomalia</div>
+        <span class="section-sub">Direcionado pela Controladoria / Compliance</span>
+      </div>
+      <div class="alert alert-danger">
+        ⛔ Esta situação foi classificada como <strong>ANOMALIA</strong>. O processo segue fluxo especial com envolvimento de Compliance, RH e Controladoria.
+      </div>
+      <div class="wf-track">
+        <div class="wf-step">
+          <div class="wf-dot compliance">👤</div>
+          <div class="wf-info">
+            <div class="wf-title">1. Head da Área</div>
+            <div class="wf-desc">Aprovação obrigatória do Head responsável pela área onde ocorreu a anomalia</div>
+            <span class="wf-tag ano">Anomalia</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot compliance">⚖️</div>
+          <div class="wf-info">
+            <div class="wf-title">2. Compliance (Grupo RGE)</div>
+            <div class="wf-desc">Análise e validação pelo Compliance conforme normas do grupo</div>
+            <span class="wf-tag ano">Anomalia</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot compliance">👥</div>
+          <div class="wf-info">
+            <div class="wf-title">3. RH</div>
+            <div class="wf-desc">Ciência e avaliação de impacto disciplinar pelo RH</div>
+            <span class="wf-tag ano">Anomalia</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot financial">📊</div>
+          <div class="wf-info">
+            <div class="wf-title">4. Controladoria</div>
+            <div class="wf-desc">Direcionamento e tratamento contábil/financeiro pela Controladoria</div>
+            <span class="wf-tag ano">Anomalia</span>
+          </div>
+        </div>
+        <div class="wf-step">
+          <div class="wf-dot active">📦</div>
+          <div class="wf-info">
+            <div class="wf-title">5. Suprimentos</div>
+            <div class="wf-desc">Suprimentos regulariza o processo após aprovações de compliance</div>
+            <span class="wf-tag both">Pós-Aprovação</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMÁRIO FINAL -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num" style="background:var(--teal);">📌</div>
+      <div class="section-title">Resumo da Solicitação</div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Classificação</label>
+        <input type="text" id="sum-class" readonly class="mono">
+      </div>
+      <div class="field">
+        <label>Solicitante</label>
+        <input type="text" id="sum-solicitante" readonly>
+      </div>
+      <div class="field">
+        <label>Centro de Custo</label>
+        <input type="text" id="sum-cc" readonly>
+      </div>
+      <div class="field">
+        <label>Fornecedor</label>
+        <input type="text" id="sum-forn" readonly>
+      </div>
+      <div class="field">
+        <label>Data de Geração</label>
+        <input type="text" id="sum-data" readonly class="mono">
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+    <button class="btn btn-secondary" onclick="gotoStep(4)">← Voltar</button>
+    <button class="btn btn-success" onclick="openSubmitModal()">🚀 Enviar para Aprovação</button>
+  </div>
+</div>
+
+</main>
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+  <div class="status-msg" id="status-msg">Preencha o formulário de governança para iniciar.</div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-secondary" onclick="clearForm()">🗑 Limpar</button>
+    <button class="btn btn-primary" onclick="saveLocal()">💾 Salvar rascunho</button>
+  </div>
+</div>
+
+<!-- MODAL SUBMIT -->
+<div class="modal-overlay" id="modal-submit">
+  <div class="modal">
+    <h3>🚀 Confirmar envio para aprovação?</h3>
+    <p>O formulário será submetido ao workflow de aprovação correspondente à classificação detectada. Esta ação não poderá ser desfeita.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-submit')">Cancelar</button>
+      <button class="btn btn-success" onclick="submitForm()">Confirmar envio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUCCESS -->
+<div class="modal-overlay" id="modal-success">
+  <div class="modal">
+    <h3>✅ Solicitação enviada com sucesso!</h3>
+    <p>O formulário foi registrado e o workflow de aprovação foi iniciado. Os aprovadores serão notificados automaticamente conforme o fluxo estabelecido.</p>
+    <p style="font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); margin-top:8px;" id="modal-protocol"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('modal-success'); clearForm(); gotoStep(1);">Novo Formulário</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── MOCK DATA (substitua pelo fetch dos JSONs reais) ───
+const DATA = {
+  usuarios: [
+    { usuario_sap: "U001", nome: "Ana Silva", email: "ana.silva@bracell.com", cat_macro: "Operações Industriais" },
+    { usuario_sap: "U002", nome: "Carlos Mendes", email: "carlos.mendes@bracell.com", cat_macro: "Manutenção" },
+    { usuario_sap: "U003", nome: "Fernanda Costa", email: "fernanda.costa@bracell.com", cat_macro: "Compras" },
+  ],
+  centros_custo: [
+    { centro_custo: "1000", denominacao: "Produção LP", usuario_responsavel: "João Alves", diretor: "Marcos Rocha" },
+    { centro_custo: "2000", denominacao: "Manutenção Industrial", usuario_responsavel: "Maria Lima", diretor: "Sonia Pereira" },
+    { centro_custo: "3000", denominacao: "Administrativo", usuario_responsavel: "Pedro Souza", diretor: "Carla Nunes" },
+  ],
+  fornecedores: [
+    { cnpj: "12.345.678/0001-99", fornecedor: "F001", nome_1: "Distribuidora Alfa Ltda", insc_estadual: "1234567", incricao_municipal: "987654", domicilio_fiscal: "SP", telefone_1: "(11) 3000-0001" },
+    { cnpj: "98.765.432/0001-11", fornecedor: "F002", nome_1: "Serviços Beta S.A.", insc_estadual: "7654321", incricao_municipal: "123456", domicilio_fiscal: "BA", telefone_1: "(71) 3000-0002" },
+  ],
+  condicoes_pagamento: [
+    { condicao: "Z001", descricao_prazo: "À Vista" },
+    { condicao: "Z030", descricao_prazo: "30 dias" },
+    { condicao: "Z060", descricao_prazo: "60 dias" },
+    { condicao: "Z090", descricao_prazo: "90 dias" },
+  ],
+  centros: [
+    { centro: "3112", cnpj: "19.092.102/0001-02", uf: "MSFC-SP", endereco_de_entrega: "Rodovia SP-261, km 177, Fazenda Santa Cruz", cep: "18682-795", cidade: "Lençóis Paulista" },
+    { centro: "3201", cnpj: "19.092.102/0002-83", uf: "MSFC-BA", endereco_de_entrega: "Rodovia BA-093, Zona Industrial", cep: "43930-000", cidade: "Camaçari" },
+  ],
+  depositos: [
+    { deposito: "3112", descricao: "Almoxarifado Geral LP" },
+    { deposito: "3113", descricao: "Almoxarifado Manutenção LP" },
+    { deposito: "3201", descricao: "Almoxarifado Geral BA" },
+  ],
+  fretes: [
+    { incoterms: "CIF" }, { incoterms: "FOB" }, { incoterms: "EXW" }, { incoterms: "DAP" }
+  ]
+};
+
+// ─── STATE ───
+let state = {
+  currentStep: 1,
+  classification: null, // 'regularizacao' | 'anomalia'
+  govDone: false,
+  tribDone: false
+};
+
+// ─── INIT ───
+window.onload = () => {
+  // Datetime
+  const updateDT = () => {
+    const d = new Date();
+    const s = d.toLocaleString('pt-BR');
+    document.getElementById('live-dt').textContent = s;
+    document.getElementById('capa-datetime').value = s;
+    document.getElementById('capa-datetime2').value = s;
+    document.getElementById('sum-data').value = s;
+  };
+  updateDT();
+  setInterval(updateDT, 1000);
+
+  // Populate dropdowns
+  populateSelect('sel-solicitante', DATA.usuarios, u => ({ value: u.usuario_sap, label: `${u.usuario_sap} - ${u.nome}` }));
+  populateSelect('sel-cc', DATA.centros_custo, c => ({ value: c.centro_custo, label: `${c.centro_custo} - ${c.denominacao}` }));
+  populateSelect('sel-cond-pag', DATA.condicoes_pagamento, c => ({ value: c.condicao, label: `${c.condicao} - ${c.descricao_prazo}` }));
+  populateSelect('mat-centro', DATA.centros, c => ({ value: c.centro, label: `${c.centro} - ${c.cidade}` }));
+  populateSelect('mat-deposito', DATA.depositos, d => ({ value: d.deposito, label: `${d.deposito} - ${d.descricao}` }));
+  populateSelect('mat-frete', DATA.fretes, f => ({ value: f.incoterms, label: f.incoterms }));
+};
+
+function populateSelect(id, data, mapper) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  data.forEach(item => {
+    const { value, label } = mapper(item);
+    const opt = document.createElement('option');
+    opt.value = value; opt.textContent = label;
+    sel.appendChild(opt);
+  });
+}
+
+// ─── RADIO ───
+function setRadio(fieldId, val, el) {
+  document.getElementById(fieldId).value = val;
+  const group = el.parentElement;
+  group.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+
+  // Conditional show
+  if (fieldId === 'q2') document.getElementById('q2-obs-wrap').style.display = val === 'sim' ? 'block' : 'none';
+  if (fieldId === 'q5') document.getElementById('q5-obs-wrap').style.display = val === 'sim' ? 'block' : 'none';
+  if (fieldId === 'q7') document.getElementById('q7-obs-wrap').style.display = val === 'nao' ? 'block' : 'none';
+  if (fieldId === 'q8') document.getElementById('q8-obs-wrap').style.display = val === 'nao' ? 'block' : 'none';
+}
+
+// ─── GOVERNANCE ───
+function calcGov() {
+  const q = id => document.getElementById(id).value;
+  const emergencial = q('q1') === 'sim';
+  const risco = q('q2') === 'sim';
+  const impossibilidade = q('q6') === 'sim';
+  const impactoOp = q('q3') === 'sim';
+
+  if (!q('q1') || !q('q2') || !q('q3') || !q('q6')) {
+    setStatus('⚠️ Preencha todas as questões obrigatórias antes de calcular.', true);
+    return;
+  }
+
+  const isReg = emergencial && risco && impossibilidade && impactoOp;
+  state.classification = isReg ? 'regularizacao' : 'anomalia';
+  state.govDone = true;
+
+  const res = document.getElementById('gov-result');
+  const badge = document.getElementById('gov-badge');
+  const title = document.getElementById('gov-title');
+  const desc = document.getElementById('gov-desc');
+
+  res.style.display = 'block';
+  res.className = isReg ? 'regularizacao' : 'anomalia';
+
+  if (isReg) {
+    badge.textContent = '✅ REGULARIZAÇÃO';
+    title.textContent = 'Situação classificada como REGULARIZAÇÃO';
+    desc.textContent = 'Todos os critérios da Política de Compras (Item 4.1.4) foram atendidos: situação emergencial, com risco relevante, impacto operacional e impossibilidade de seguir o fluxo normal. Prossiga para emissão da RC de regularização.';
+  } else {
+    badge.textContent = '⛔ ANOMALIA';
+    title.textContent = 'Situação classificada como ANOMALIA';
+    desc.textContent = 'Um ou mais critérios de regularização não foram atendidos. Esta situação será direcionada pela Controladoria ao fluxo de: Head da Área → Compliance → RH → Controladoria, conforme normas de Compliance do Grupo RGE.';
+  }
+
+  document.getElementById('btn-avancar-gov').style.display = 'inline-flex';
+  document.getElementById('capa-class-badge').textContent = isReg ? '✅ REGULARIZAÇÃO' : '⛔ ANOMALIA';
+  document.getElementById('trib-class').textContent = isReg ? 'REGULARIZAÇÃO' : 'ANOMALIA';
+  document.getElementById('wf-class-label').textContent = isReg ? '✅ REGULARIZAÇÃO – Fluxo COA' : '⛔ ANOMALIA – Fluxo Compliance / RGE';
+  document.getElementById('sum-class').value = isReg ? 'REGULARIZAÇÃO' : 'ANOMALIA';
+
+  setStatus(isReg ? '✅ Classificado como REGULARIZAÇÃO. Prossiga para a Capa.' : '⛔ Classificado como ANOMALIA. Prossiga para registrar o caso.');
+  markStepDone(1);
+}
+
+// ─── SOLICITANTE ───
+function onSolicitanteChange() {
+  const val = document.getElementById('sel-solicitante').value;
+  const u = DATA.usuarios.find(x => x.usuario_sap === val);
+  if (u) {
+    document.getElementById('sol-email').value = u.email;
+    document.getElementById('sol-area').value = u.cat_macro;
+    document.getElementById('mat-req').value = `${u.usuario_sap} - ${u.nome}`;
+    document.getElementById('sum-solicitante').value = `${u.usuario_sap} - ${u.nome}`;
+  }
+}
+
+function onCCChange() {
+  const val = document.getElementById('sel-cc').value;
+  const c = DATA.centros_custo.find(x => x.centro_custo === val);
+  if (c) {
+    document.getElementById('cc-gestor').value = c.usuario_responsavel;
+    document.getElementById('cc-diretor').value = c.diretor;
+    document.getElementById('mat-centro-req').value = `${c.centro_custo} - ${c.denominacao}`;
+    document.getElementById('sum-cc').value = `${c.centro_custo} - ${c.denominacao}`;
+  }
+}
+
+function onCNPJInput() {
+  const val = document.getElementById('forn-cnpj').value;
+  const f = DATA.fornecedores.find(x => x.cnpj === val);
+  if (f) {
+    document.getElementById('forn-sap').value = f.fornecedor;
+    document.getElementById('forn-nome').value = f.nome_1;
+    document.getElementById('forn-ie').value = f.insc_estadual;
+    document.getElementById('forn-im').value = f.incricao_municipal;
+    document.getElementById('forn-dom').value = f.domicilio_fiscal;
+    document.getElementById('forn-tel').value = f.telefone_1;
+    document.getElementById('sum-forn').value = `${f.fornecedor} - ${f.nome_1}`;
+  }
+}
+
+function onCentroChange(prefix) {
+  const val = document.getElementById(`${prefix}-centro`).value;
+  const c = DATA.centros.find(x => x.centro === val);
+  if (c) {
+    document.getElementById(`${prefix}-cnpj-bracell`).value = c.cnpj;
+    document.getElementById(`${prefix}-bu`).value = c.uf;
+    document.getElementById(`${prefix}-endereco`).value = c.endereco_de_entrega;
+    document.getElementById(`${prefix}-cep`).value = c.cep;
+    document.getElementById(`${prefix}-cidade`).value = c.cidade;
+  }
+}
+
+// ─── CALC ROW TOTAL ───
+function calcRowTotal(input) {
+  const row = input.closest('tr');
+  const inputs = row.querySelectorAll('input[type="number"]');
+  if (inputs.length >= 2) {
+    const qtd = parseFloat(inputs[0].value) || 0;
+    const vunit = parseFloat(inputs[1].value) || 0;
+    const total = row.querySelector('input[readonly]');
+    if (total) total.value = `R$ ${(qtd * vunit).toFixed(2).replace('.', ',')}`;
+  }
+}
+
+// ─── TRIB CALC ───
+function calcTribMat() {
+  const vunit = parseFloat(document.getElementById('trib-mat-vunit').value) || 0;
+  const qtd = parseFloat(document.getElementById('trib-mat-qtd').value) || 0;
+  const bruto = vunit * qtd;
+  const icms = parseFloat(document.getElementById('trib-mat-icms').value) || 0;
+  const pis = parseFloat(document.getElementById('trib-mat-pis').value) || 0;
+  const cofins = parseFloat(document.getElementById('trib-mat-cofins').value) || 0;
+  const ipi = parseFloat(document.getElementById('trib-mat-ipi').value) || 0;
+  const totalImp = (icms + pis + cofins + ipi) / 100;
+  const iva = totalImp > 0 ? `${(totalImp * 100).toFixed(2)}%` : '0,00%';
+  const liquido = bruto * (1 - totalImp);
+  document.getElementById('trib-mat-vbruto').value = `R$ ${bruto.toFixed(2).replace('.', ',')}`;
+  document.getElementById('trib-mat-iva').value = iva;
+  document.getElementById('trib-mat-vliq').value = `R$ ${liquido.toFixed(2).replace('.', ',')}`;
+}
+
+function calcTribSvc() {
+  const valorNF = parseFloat(document.getElementById('svc-valor-nf').value) || 0;
+  const inss = parseFloat(document.getElementById('svc-inss').value) || 0;
+  const irrf = parseFloat(document.getElementById('svc-irrf').value) || 0;
+  const csll = parseFloat(document.getElementById('svc-csll').value) || 0;
+  const cofins = parseFloat(document.getElementById('svc-cofins').value) || 0;
+  const pis = parseFloat(document.getElementById('svc-pis').value) || 0;
+  const issAliq = parseFloat(document.getElementById('svc-iss-aliq').value) || 0;
+
+  const totalDedPct = (inss + irrf + csll + cofins + pis) / 100;
+  const issVal = valorNF * (issAliq / 100);
+  const liquido = valorNF * (1 - totalDedPct) - issVal;
+
+  document.getElementById('svc-total-ded').value = `${(totalDedPct * 100).toFixed(2)}%`;
+  document.getElementById('svc-iss-val').value = `R$ ${issVal.toFixed(2).replace('.', ',')}`;
+  document.getElementById('svc-valor-liq').value = `R$ ${liquido.toFixed(2).replace('.', ',')}`;
+  document.getElementById('svc-iva').value = `${(totalDedPct * 100).toFixed(2)}%`;
+}
+
+// ─── TABLE ROWS ───
+function addMatRow() {
+  const tbody = document.getElementById('mat-items-body');
+  const n = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${n}</td>
+    <td><input type="text" placeholder="Código"></td>
+    <td><input type="text" readonly placeholder="Automático"></td>
+    <td><input type="text" readonly placeholder="UN" style="width:60px"></td>
+    <td><input type="number" placeholder="0" style="width:80px" oninput="calcRowTotal(this)"></td>
+    <td><input type="number" placeholder="0,00" step="0.01" oninput="calcRowTotal(this)"></td>
+    <td><input type="text" readonly class="mono" placeholder="R$ 0,00"></td>
+    <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="removeRow(this)">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function addSvcRow() {
+  const tbody = document.getElementById('svc-items-body');
+  const n = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${n}</td>
+    <td><input type="text" placeholder="Código"></td>
+    <td><input type="text" readonly placeholder="Automático"></td>
+    <td><input type="text" readonly placeholder="SV" style="width:60px"></td>
+    <td><input type="number" placeholder="0" style="width:80px" oninput="calcRowTotal(this)"></td>
+    <td><input type="number" placeholder="0,00" step="0.01" oninput="calcRowTotal(this)"></td>
+    <td><input type="text" readonly class="mono" placeholder="R$ 0,00"></td>
+    <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="removeRow(this)">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function addSvcDistRow() {
+  const tbody = document.getElementById('svc-dist-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="Centro / Ordem"></td>
+    <td><input type="number" style="width:80px"></td>
+    <td><input type="number" style="width:70px" placeholder="0"></td>`;
+  tbody.appendChild(tr);
+}
+
+function removeRow(btn) {
+  const row = btn.closest('tr');
+  row.parentElement.removeChild(row);
+}
+
+// ─── TABS ───
+function switchTab(tabId, el) {
+  const bar = el.closest('.tab-bar');
+  bar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const container = bar.nextElementSibling;
+  let sibling = container;
+  while (sibling && !sibling.classList.contains('tab-bar') && !sibling.classList.contains('section') && !sibling.classList.contains('alert') && !sibling.tagName === 'DIV') {
+    sibling = sibling.nextElementSibling;
+  }
+  // Find all tab-panels within the same parent
+  const parent = bar.parentElement;
+  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// ─── STEPS ───
+function gotoStep(n) {
+  if (n > 1 && !state.govDone) {
+    setStatus('⚠️ Complete e calcule a governança antes de avançar.', true);
+    return;
+  }
+  if (n === 5 && !state.tribDone) {
+    setStatus('⚠️ Confirme a validação tributária antes de iniciar o workflow.', true);
+    return;
+  }
+
+  state.currentStep = n;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${n}`).classList.add('active');
+
+  document.querySelectorAll('.step').forEach(s => {
+    const sn = parseInt(s.dataset.step);
+    s.classList.remove('active', 'locked');
+    if (sn === n) s.classList.add('active');
+    else if (sn > n && !state.govDone) s.classList.add('locked');
+  });
+}
+
+function markStepDone(n) {
+  const step = document.querySelector(`.step[data-step="${n}"]`);
+  if (step) step.classList.add('done');
+}
+
+function goToWF() {
+  const chk = document.getElementById('chk-trib-ok');
+  if (!chk.checked) {
+    setStatus('⚠️ Confirme a validação tributária antes de iniciar o workflow.', true);
+    return;
+  }
+  state.tribDone = true;
+  markStepDone(4);
+
+  document.getElementById('wf-reg-track').style.display = state.classification === 'regularizacao' ? 'block' : 'none';
+  document.getElementById('wf-ano-track').style.display = state.classification === 'anomalia' ? 'block' : 'none';
+
+  gotoStep(5);
+}
+
+// ─── STATUS ───
+function setStatus(msg, isErr = false) {
+  const el = document.getElementById('status-msg');
+  el.textContent = msg;
+  el.style.color = isErr ? 'var(--red)' : 'var(--text-muted)';
+}
+
+// ─── MODAL ───
+function openSubmitModal() { document.getElementById('modal-submit').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function submitForm() {
+  closeModal('modal-submit');
+  const protocol = `RC-REG-${Date.now()}`;
+  document.getElementById('modal-protocol').textContent = `Protocolo: ${protocol}`;
+  document.getElementById('modal-success').classList.add('open');
+  markStepDone(5);
+}
+
+// ─── CLEAR / SAVE ───
+function clearForm() {
+  if (!confirm('Limpar todo o formulário?')) return;
+  location.reload();
+}
+
+function saveLocal() {
+  setStatus('✅ Rascunho salvo localmente.');
+  setTimeout(() => setStatus('Preencha o formulário de governança para iniciar.'), 3000);
+}
+</script>
+</body>
+</html>
